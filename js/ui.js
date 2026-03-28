@@ -1279,6 +1279,11 @@ export class UIRenderer {
         overlay.style.display = 'none';
         overlay.classList.remove('visualizer-active', 'ui-hidden');
 
+        if (this.fsVolumeChangedHandler) {
+            window.removeEventListener('player-volume-changed', this.fsVolumeChangedHandler);
+            this.fsVolumeChangedHandler = null;
+        }
+
         const playerBar = document.querySelector('.now-playing-bar');
         if (playerBar) playerBar.style.removeProperty('display');
 
@@ -1598,7 +1603,19 @@ export class UIRenderer {
                 activeEl.muted = !activeEl.muted;
                 localStorage.setItem('muted', activeEl.muted);
                 updateFsVolumeUI();
+                this.player.notifyVolumeChange('fullscreen-toggle-mute');
             };
+
+            if (this.fsVolumeChangedHandler) {
+                window.removeEventListener('player-volume-changed', this.fsVolumeChangedHandler);
+            }
+            this.fsVolumeChangedHandler = () => {
+                const overlay = document.getElementById('fullscreen-cover-overlay');
+                if (overlay?.style.display !== 'none') {
+                    updateFsVolumeUI();
+                }
+            };
+            window.addEventListener('player-volume-changed', this.fsVolumeChangedHandler);
 
             const handleFsVolumeWheel = (e) => {
                 e.preventDefault();

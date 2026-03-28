@@ -191,6 +191,21 @@ export class Player {
         this.userVolume = Math.max(0, Math.min(1, value));
         localStorage.setItem('volume', this.userVolume);
         this.applyReplayGain();
+        this.notifyVolumeChange('set-volume');
+    }
+
+    notifyVolumeChange(source = 'unknown') {
+        if (typeof window === 'undefined') return;
+
+        window.dispatchEvent(
+            new CustomEvent('player-volume-changed', {
+                detail: {
+                    source,
+                    volume: this.userVolume,
+                    muted: this.activeElement?.muted ?? false,
+                },
+            })
+        );
     }
 
     applyReplayGain() {

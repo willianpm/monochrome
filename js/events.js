@@ -300,6 +300,8 @@ export function initializePlayerEvents(player, audioPlayer, scrobbler, ui) {
         volumeFill.style.width = `${effectiveVolume}%`;
     };
 
+    window.addEventListener('player-volume-changed', updateVolumeUI);
+
     function clearSelection() {
         trackSelection.selectedIds.clear();
         trackSelection.lastClickedId = null;
@@ -734,6 +736,7 @@ export function initializePlayerEvents(player, audioPlayer, scrobbler, ui) {
             if (inactiveEl) inactiveEl.muted = activeEl.muted;
 
             updateVolumeUI();
+            player.notifyVolumeChange('main-toggle-mute');
         });
     }
     const isMuted = localStorage.getItem('muted') === 'true';
